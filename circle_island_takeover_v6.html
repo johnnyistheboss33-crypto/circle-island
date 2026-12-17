@@ -1,0 +1,201 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Circle Island: Ultimate Takeover</title><style>
+*{box-sizing:border-box}body{margin:0;background:#0b1726;color:#eef6ff;font:15px system-ui;overflow:hidden}#layout{display:flex;width:100vw;height:100vh}canvas{display:block;flex:1;min-width:0;background:#79b96e;cursor:crosshair}aside{width:270px;flex-shrink:0;background:#14263b;padding:13px;overflow:auto;border-left:1px solid #38516d}h1{font-size:21px;margin:0 0 5px}h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#a9c8e8;margin:16px 0 6px}.muted{font-size:12px;color:#aec4da;line-height:1.45}.stat{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #2a4059}button,select,input{font:inherit}button{width:100%;margin:4px 0;padding:9px;border:1px solid #58799a;border-radius:8px;background:#254667;color:white;font-weight:650;cursor:pointer}button:hover{background:#35638d}button:disabled{opacity:.38;cursor:not-allowed}#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#10243bee;border:1px solid #7596b7;border-radius:10px;padding:9px 15px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:5}#overlay{position:fixed;inset:0;background:radial-gradient(ellipse at center,#183753ee,#050d18f5);display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;z-index:4}#panel{width:min(570px,96vw);max-height:94vh;overflow:auto;background:#1a3048;border:1px solid #6485a6;border-radius:18px;padding:25px;box-shadow:0 20px 70px #0009}#panel h1{font-size:32px}#panel button{max-width:270px;margin:12px auto 3px;display:block}#custom{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;margin:15px 0}.choice{background:#233f5b;padding:9px 12px;border-radius:10px;min-width:145px}.choice label{display:block;font-size:12px;color:#b9cde0;margin-bottom:4px}.choice select,.choice input{width:100%;padding:6px;border-radius:6px;border:1px solid #58799a;background:#10243a;color:white}.swatches{display:flex;gap:7px;justify-content:center}.swatch{width:28px;height:28px;border-radius:50%;border:2px solid white;cursor:pointer}.swatch.selected{outline:3px solid #ffd86a;outline-offset:2px}#loading{display:none}#bar{height:12px;background:#0d1b2a;border-radius:9px;overflow:hidden;margin:18px auto;max-width:340px}#progress{height:100%;width:0;background:linear-gradient(90deg,#48d7a1,#66aaff);transition:width .15s}@media(max-width:760px){aside{width:220px;padding:9px}h1{font-size:18px}#panel{padding:17px}}
+</style></head><body><div id="layout"><canvas id="game"></canvas><aside><h1>🏝️ Circle Island</h1><div class="muted">ULTIMATE TAKEOVER • Expand, build, survive.</div><h2>Your forces</h2><div class="stat"><span>Cash</span><b id="cash">$180</b></div><div class="stat"><span>Trade centers</span><b id="areas">1 / 10</b></div><div class="stat"><span>Circle level</span><b id="level">1</b></div><div class="stat"><span>Gun damage</span><b id="damage">15</b></div><div class="stat"><span>Your health</span><b id="hp">130 / 130</b></div><div class="stat"><span>Your HQ</span><b id="basehp">650 / 650</b></div><div class="stat"><span>Enemy HQs</span><b id="enemyhp">5 standing</b></div><h2>Build & upgrade</h2><button id="farm">🌾 Farm — $65</button><button id="fort">🛡️ Fort — $110</button><button id="hospital">🏥 Hospital — $140</button><button id="circle">🔵 Upgrade circle — $120</button><button id="gun">🔫 Upgrade gun — $145</button><button id="baseheal">🧰 Repair HQ — $120</button><button id="baseupgrade">🏰 Upgrade HQ — $260</button><div class="muted">Select a building, then click a spot on your island. Every purchase makes the next one more expensive. Hospitals heal quickly; HQs slowly regenerate nearby allies. Defeated commanders surrender surviving buildings.</div><h2>How to play</h2><div class="muted"><b>WASD / arrows</b> move · <b>Mouse</b> aim · <b>Click / Space</b> shoot · <b>E</b> capture nearby zone · <b>Esc</b> cancel build.<br><br>Capture 6 of 10 trade centers or destroy every rival HQ. Rival bots fight one another, claim zones, build farms/forts/hospitals, and upgrade. Your HQ falling means game over.</div><h2>Island intel</h2><div class="muted" id="message">Choose your circle and start!</div></aside></div><div id="toast"></div><div id="overlay"><div id="panel"><div id="home"><h1>🏝️ Circle Island: Ultimate Takeover</h1><p>Build an empire, capture trade routes, and outsmart sixteen rival circle armies across a huge island.</p><div id="custom"><div class="choice"><label>Circle color</label><div class="swatches" id="swatches"></div></div><div class="choice"><label>Character style</label><select id="style"><option value="plain">Classic circle</option><option value="crown">Crown</option><option value="visor">Battle visor</option><option value="spikes">Spiked armor</option></select></div><div class="choice"><label>Character name</label><input id="playername" maxlength="14" value="Captain Blue"></div><div class="choice"><label>Gun look</label><select id="gunlook"><option value="rifle">Rifle</option><option value="laser">Laser blaster</option><option value="cannon">Heavy cannon</option></select></div><div class="choice"><label>Difficulty</label><select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option><option value="nightmare">Nightmare</option></select></div></div><p class="muted">Customize your circle and choose a difficulty. Rival armies fight each other, expand, build, and upgrade too.</p><button id="play">⚔️ Start takeover</button><p class="muted">Single-player game • Your progress resets when you start a new match.</p></div><div id="loading"><h1>🌊 Preparing the island...</h1><p id="loadtext">Generating territory and enemy bases</p><div id="bar"><div id="progress"></div></div><p class="muted">Rolling random rival names and looks · Building roads, forests and trade routes</p></div></div></div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),ui=id=>document.getElementById(id);let vw=900,vh=650,dpr=1,last=0,started=false,over=false,buildMode=null,toastTimer=0,camera={x:0,y:0};
+const world={w:7000,h:4800};let cash=180,level=1,damage=15,owned=1,incomeTimer=0,zoneTimer=0,prices={farm:65,fort:110,hospital:140,circle:120,gun:145,baseheal:120,baseupgrade:260},buyCount={farm:0,fort:0,hospital:0,circle:0,gun:0,baseheal:0,baseupgrade:0};let playerColor='#2387ff',playerStyle='plain',gunLook='rifle',playerName='Captain Blue',difficulty='normal';const difficultySettings={easy:{botHp:.78,botDamage:.72,botSpeed:.82,think:1.55,aggression:.65},normal:{botHp:1,botDamage:1,botSpeed:1,think:1,aggression:1},hard:{botHp:1.25,botDamage:1.25,botSpeed:1.12,think:.78,aggression:1.2},nightmare:{botHp:1.55,botDamage:1.55,botSpeed:1.25,think:.58,aggression:1.4}};let diff=difficultySettings.normal;
+const player={team:0,x:230,y:750,r:17,hp:130,maxHp:130,speed:215,cd:0};const base={x:145,y:750,r:43,hp:650,maxHp:650,team:0};
+const zones=[
+{x:900,y:800},{x:2100,y:520},{x:3500,y:700},{x:5400,y:900},{x:6100,y:2200},
+{x:5200,y:3900},{x:3500,y:4100},{x:1800,y:3800},{x:700,y:2600},{x:3650,y:2450}
+].map((z,i)=>({...z,team:i===0?0:(i%3===0?1+i%5:-1)}))
+const sillyNames=['Sir Wobbleton','Bean Supreme','Captain Noodle','Lord Bonk','Pickle Wizard','Bingus Maximus','Toaster Steve','Dr. Meatball','Waffle Bandit','Count Snickerdoodle','Greg the Menace','Tiny Destroyer','Mayor Pancake','Cheese Goblin','Professor Bonkers','Duke of Beans','Nugget Knight','Baron von Bloop','The Great Turnip','Spaghetti Rex','Sir Fartsalot','Captain Crouton','Wiggle Boss','Grandpa Zoom','Pickle Wizard','Lord Wobble','Meatball Max','Queen Noodle','Sir Bonk','Turbo Turnip','Count Pancake','Biscuit Bandit','Captain Waffles','Mango Menace','Dr. Doodle'];
+const botColors=['#e84c4c','#a66cff','#ff9d35','#25c98b','#f1d34e','#ed70b7','#48c9d8','#8b9cf5','#b5d64b','#f07845','#d58bff','#69b7ff','#ff6b6b','#8bd450','#e6a4ff','#52a7a0'];
+const botStyles=['plain','crown','visor','spikes','horns','glasses'];
+function shuffled(items){return [...items].sort(()=>Math.random()-.5)}
+const randomizedNames=shuffled(sillyNames).slice(0,12);
+const botStarts=[
+{x:6500,y:2350,weapon:'rifle'},{x:4700,y:300,weapon:'shotgun'},{x:6400,y:4300,weapon:'laser'},
+{x:800,y:4200,weapon:'rifle'},{x:2600,y:250,weapon:'cannon'},{x:3500,y:4550,weapon:'shotgun'},
+{x:1200,y:1300,weapon:'laser'},{x:5600,y:1300,weapon:'cannon'},{x:2600,y:2500,weapon:'rifle'},
+{x:4700,y:4400,weapon:'shotgun'},{x:1200,y:3300,weapon:'cannon'},{x:3500,y:1200,weapon:'laser'},
+{x:900,y:650,weapon:'shotgun'},{x:6100,y:650,weapon:'rifle'},
+{x:900,y:4050,weapon:'cannon'},{x:6100,y:4050,weapon:'laser'}
+];
+const bases=[base,...botStarts.map((b,i)=>({x:b.x,y:b.y,r:42,hp:680,maxHp:680,team:i+1}))];
+let bots=botStarts.map((b,i)=>({...b,name:randomizedNames[i],color:botColors[i],style:botStyles[Math.floor(Math.random()*botStyles.length)],team:i+1,r:17,hp:175,maxHp:175,cd:1.1+i*.13,speed:95+(i%4)*5,cash:150,level:1,damage:14,aiTimer:2+i*.45,buildTimer:5+i*.4,weaponLevel:1,strafe:Math.random()<.5?-1:1,thinkOffset:Math.random()*2}));let bullets=[],buildings=[],keys={},mouse={x:450,y:325,down:false};
+function resize(){let r=canvas.getBoundingClientRect();vw=r.width;vh=r.height;dpr=devicePixelRatio||1;canvas.width=Math.floor(vw*dpr);canvas.height=Math.floor(vh*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+function say(s){ui('message').textContent=s;let t=ui('toast');t.textContent=s;t.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.opacity=0,1900)}function updateUI(){owned=zones.filter(z=>z.team===0).length;ui('cash').textContent='$'+Math.floor(cash);ui('areas').textContent=owned+' / 10';ui('level').textContent=level;ui('damage').textContent=damage;ui('hp').textContent=Math.max(0,Math.ceil(player.hp))+' / '+player.maxHp;ui('basehp').textContent=Math.max(0,Math.ceil(base.hp))+' / '+base.maxHp;ui('enemyhp').textContent=bases.slice(1).filter(b=>b.hp>0).length+' standing';for(let k of ['farm','fort','hospital','circle','gun','baseheal','baseupgrade']){let el=ui(k);el.textContent=({farm:'🌾 Farm',fort:'🛡️ Fort',hospital:'🏥 Hospital',circle:'🔵 Upgrade circle',gun:'🔫 Upgrade gun',baseheal:'🧰 Repair HQ',baseupgrade:'🏰 Upgrade HQ'})[k]+' — $'+prices[k];el.disabled=cash<prices[k]||(k==='circle'&&level>=7)||(k==='gun'&&damage>=120)}}
+function worldPoint(e){let r=canvas.getBoundingClientRect();return{x:e.clientX-r.left+camera.x,y:e.clientY-r.top+camera.y}}canvas.addEventListener('mousemove',e=>mouse=Object.assign(mouse,worldPoint(e)));canvas.addEventListener('mousedown',e=>{mouse=Object.assign(mouse,worldPoint(e));mouse.down=true;if(buildMode)placeBuilding(mouse.x,mouse.y)});addEventListener('mouseup',()=>mouse.down=false);addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventDefault();if(e.key.toLowerCase()==='e')capture();if(e.key==='Escape'){buildMode=null;say('Build cancelled.')}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function setBuild(type){if(cash<prices[type])return say('Not enough cash.');buildMode=type;say('Place your '+type+'. Next '+type+' costs more!')}for(let k of ['farm','fort','hospital'])ui(k).onclick=()=>setBuild(k);
+function purchase(k){let cost=prices[k];if(cash<cost)return say('Not enough cash.');cash-=cost;buyCount[k]++;prices[k]=Math.ceil(prices[k]*1.22+8);if(k==='circle'){level++;player.maxHp+=28;player.hp=Math.min(player.maxHp,player.hp+45);player.speed+=7;player.r+=1;say('Circle upgraded!');}else{damage=Math.min(120,damage+(k==='gun'?9:0));say('Gun upgraded! Damage increased.')}updateUI()}ui('circle').onclick=()=>{if(level<7)purchase('circle')};ui('gun').onclick=()=>{if(damage<120)purchase('gun')};
+function basePurchase(k){let cost=prices[k];if(cash<cost)return say('Not enough cash.');cash-=cost;buyCount[k]++;prices[k]=Math.ceil(cost*1.28+15);if(k==='baseheal'){let restored=Math.min(220,base.maxHp-base.hp);base.hp+=restored;say('HQ repaired: +'+Math.round(restored)+' health.')}else{base.maxHp+=220;base.hp+=220;say('HQ reinforced! Maximum health increased by 220.')}updateUI()}
+ui('baseheal').onclick=()=>basePurchase('baseheal');ui('baseupgrade').onclick=()=>basePurchase('baseupgrade');
+function placeBuilding(x,y){let k=buildMode,cost=prices[k];if(cash<cost)return say('Not enough cash.');if(Math.hypot(x-player.x,y-player.y)<75||Math.hypot(x-base.x,y-base.y)<80||buildings.some(b=>Math.hypot(x-b.x,y-b.y)<65))return say('Too close to another structure.');if(x<40||y<40||x>world.w-40||y>world.h-40)return;cash-=cost;buyCount[k]++;prices[k]=Math.ceil(prices[k]*1.22+8);buildings.push({x,y,type:k,hp:k==='fort'?260:k==='hospital'?180:120,cd:0,team:0,botOwned:false});buildMode=null;say(k==='farm'?'Farm placed! It earns money.':k==='fort'?'Fort placed! It will shoot nearby enemies.':'Hospital built! Stay nearby to heal.');updateUI()}
+function capture(){let z=zones.find(z=>Math.hypot(z.x-player.x,z.y-player.y)<85);if(!z)return say('Move closer to a trade zone.');if(z.team===0)return say('You already own this zone.');z.team=0;cash+=45;updateUI();say('Trade zone captured! +$45')}
+function nearestRival(bot){
+  // Fight nearby rival armies and exposed HQs; don't make the player the
+  // default target from across the island.
+  const rivals=bots.filter(v=>v.hp>0&&v!==bot);
+  const enemyBases=bases.filter(v=>v.hp>0&&v.team!==bot.team);
+  const candidates=[...rivals.map(v=>({unit:v,score:dist(bot,v)})),
+    ...enemyBases.map(v=>({unit:v,score:dist(bot,v)*.88}))];
+  if(dist(bot,player)<330)candidates.push({unit:player,score:dist(bot,player)*.82});
+  candidates.sort((a,b)=>a.score-b.score);
+  return candidates[0]?.unit||rivals[0]||player;
+}
+function shoot(from,to,team,dmg,speed=480,weapon='rifle'){let dx=to.x-from.x,dy=to.y-from.y,d=Math.hypot(dx,dy)||1;let spread=weapon==='shotgun'?[-.16,0,.16]:[0];spread.forEach(a=>{let ang=Math.atan2(dy,dx)+a;bullets.push({x:from.x,y:from.y,vx:Math.cos(ang)*speed,vy:Math.sin(ang)*speed,team,dmg,life:2,weapon})})}const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function update(dt){if(!started||over)return;let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),len=Math.hypot(dx,dy)||1;player.x=Math.max(25,Math.min(world.w-25,player.x+dx/len*player.speed*dt));player.y=Math.max(25,Math.min(world.h-25,player.y+dy/len*player.speed*dt));player.cd-=dt;if((mouse.down||keys[' '])&&player.cd<=0){shoot(player,mouse,0,damage,gunLook==='cannon'?390:510,gunLook);player.cd=gunLook==='cannon'?.65:.25}
+// Rival commanders choose nearby opponents instead of all dogpiling the player.
+const teamBase=t=>bases.find(v=>v.team===t);
+const aliveBots=()=>bots.filter(v=>v.hp>0);
+const enemyOf=(a,b)=>a.team!==b.team;
+function botBuild(bot,type,x,y){
+  const cost={farm:65,fort:110,hospital:140}[type];
+  if(bot.cash<cost||buildings.some(b=>dist(b,{x,y})<70)||dist(bot,{x,y})>250||bases.some(b=>dist(b,{x,y})<65))return false;
+  bot.cash-=cost;
+  buildings.push({x,y,type,hp:type==='fort'?260:type==='hospital'?180:120,cd:0,team:bot.team,botOwned:true});
+  return true;
+}
+function botEconomy(bot,dt){
+  const ownZones=zones.filter(z=>z.team===bot.team).length;
+  const ownFarms=buildings.filter(b=>b.team===bot.team&&b.type==='farm').length;
+  bot.cash+=(ownZones*1.2+ownFarms*3.5)*dt;
+  bot.aiTimer-=dt;bot.buildTimer-=dt;
+  if(bot.aiTimer<=0){
+    bot.aiTimer=(2.8+Math.random()*4.5)*diff.think;
+    if(bot.level<6&&bot.cash>115+bot.level*65&&Math.random()<.62){
+      bot.cash-=115+bot.level*65;bot.level++;bot.maxHp+=22;bot.hp=Math.min(bot.maxHp,bot.hp+35);bot.damage+=3;bot.speed+=2.5;bot.weaponLevel++;
+    }
+    if(bot.weapon==='rifle'&&bot.weaponLevel>=2&&Math.random()<.25)bot.weapon='shotgun';
+    else if(bot.weapon!=='cannon'&&bot.weaponLevel>=4&&Math.random()<.18)bot.weapon='cannon';
+  }
+  if(bot.buildTimer<=0){
+    bot.buildTimer=(8+Math.random()*11)*diff.think;
+    const ownBase=teamBase(bot.team);if(!ownBase||ownBase.hp<=0)return;
+    const type=bot.cash>220&&Math.random()<.45?'fort':bot.cash>160&&Math.random()<.35?'hospital':'farm';
+    const angle=Math.random()*Math.PI*2,rad=75+Math.random()*110;
+    botBuild(bot,type,ownBase.x+Math.cos(angle)*rad,ownBase.y+Math.sin(angle)*rad);
+  }
+}
+bots.forEach(bot=>{
+  if(bot.hp<=0)return;
+  botEconomy(bot,dt);
+  const home=teamBase(bot.team);
+  let target=nearestRival(bot);
+  const low=bot.hp<bot.maxHp*.38;
+  if(low){
+    const safe=[home,...buildings.filter(b=>b.type==='hospital'&&b.team===bot.team)].filter(Boolean)
+      .sort((a,b)=>dist(bot,a)-dist(bot,b))[0];
+    if(safe)target=safe;
+  }else{
+    const closeEnemy=bots.some(v=>v.hp>0&&v!==bot&&dist(bot,v)<440)||dist(bot,player)<330;
+    if(!closeEnemy){
+      const strategic=zones.filter(z=>z.team!==bot.team).sort((a,b)=>dist(bot,a)-dist(bot,b))[0];
+      if(strategic&&dist(bot,strategic)<850)target=strategic;
+    }
+  }
+  const d=dist(bot,target),preferredRange=bot.weapon==='cannon'?270:bot.weapon==='shotgun'?145:220;
+  const nx=(target.x-bot.x)/Math.max(1,d),ny=(target.y-bot.y)/Math.max(1,d);
+  const retreat=low?1:(d<preferredRange*.62?-.65:1);
+  const strafeX=-ny*bot.strafe*.38,strafeY=nx*bot.strafe*.38;
+  if(d>preferredRange*.82||low){
+    bot.x=Math.max(40,Math.min(world.w-40,bot.x+(nx*retreat+strafeX)*bot.speed*diff.botSpeed*dt));
+    bot.y=Math.max(40,Math.min(world.h-40,bot.y+(ny*retreat+strafeY)*bot.speed*diff.botSpeed*dt));
+  }else if(Math.random()<.035)bot.strafe*=-1;
+  bot.cd-=dt;
+  if(!low&&bot.cd<=0&&d<390){
+    const dmg=bot.damage*diff.botDamage*(bot.weapon==='cannon'?1.55:bot.weapon==='shotgun'?.78:1);
+    shoot(bot,target,bot.team,dmg,bot.weapon==='laser'?580:bot.weapon==='cannon'?350:420,bot.weapon);
+    bot.cd=(bot.weapon==='shotgun'?1.5:bot.weapon==='cannon'?2.1:.95+Math.random()*.5)/diff.aggression;
+  }
+  const z=zones.find(z=>dist(bot,z)<48&&z.team!==bot.team);
+  if(z){z.team=bot.team;bot.cash+=35}
+});
+// Forts target any opposing faction, not just the player.
+buildings.filter(b=>b.type==='fort').forEach(b=>{
+  b.cd-=dt;if(b.cd>0)return;
+  const targets=[player,...aliveBots()].filter(v=>v.team!==b.team&&dist(v,b)<315);
+  const e=targets.sort((a,c)=>dist(a,b)-dist(c,b))[0];
+  if(e){shoot(b,e,b.team,24*diff.botDamage,450);b.cd=.72}
+});
+// HQs slowly regenerate their commander and nearby allied units.
+bases.filter(b=>b.hp>0).forEach(hq=>{
+  if(hq.team===0&&dist(hq,player)<155)player.hp=Math.min(player.maxHp,player.hp+1.4*dt);
+  if(hq.team!==0)bots.filter(v=>v.hp>0&&v.team===hq.team&&dist(v,hq)<155)
+    .forEach(v=>v.hp=Math.min(v.maxHp,v.hp+1.4*dt));
+});
+// Hospitals heal much faster than HQs.
+buildings.filter(b=>b.type==='hospital').forEach(b=>{
+  if(b.team===0&&dist(b,player)<190)player.hp=Math.min(player.maxHp,player.hp+8*dt);
+  bots.filter(v=>v.hp>0&&v.team===b.team&&dist(v,b)<190).forEach(v=>v.hp=Math.min(v.maxHp,v.hp+8*dt));
+});
+// Projectiles can hit any opposing circle or HQ, enabling bot-vs-bot battles.
+bullets.forEach(b=>{
+  b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
+  const targets=[player,...aliveBots()].filter(v=>v.team!==b.team);
+  for(const v of targets){if(dist(b,v)<v.r+5){v.hp-=b.dmg;b.life=0;if(v!==player&&v.hp<=0&&b.team===0){cash+=42;say('Rival circle defeated! +$42')}break}}
+  if(b.life>0){
+    const targetBase=bases.find(v=>v.hp>0&&v.team!==b.team&&dist(b,v)<v.r+6);
+    if(targetBase){targetBase.hp-=b.dmg;b.life=0}
+  }
+});
+bullets=bullets.filter(b=>b.life>0&&b.x>0&&b.y>0&&b.x<world.w&&b.y<world.h);
+// When a commander falls, their HQ disappears and their surviving buildings
+// and trade centers transfer to the player.
+bots.forEach(bot=>{
+  if(bot.hp<=0&&!bot.deathHandled){
+    bot.deathHandled=true;
+    const hq=bases.find(h=>h.team===bot.team);
+    if(hq)hq.hp=0;
+    buildings.forEach(building=>{if(building.team===bot.team)building.team=0;});
+    zones.forEach(zone=>{if(zone.team===bot.team)zone.team=0;});
+    cash+=55;
+    say(bot.name+' defeated! Their HQ fell and their buildings are yours!');
+  }
+});
+bots.forEach(v=>{if(v.hp>0){const hostile=bases.find(b=>b.hp>0&&b.team!==v.team&&dist(v,b)<95);if(hostile)hostile.hp-=7*diff.botDamage*dt}});
+incomeTimer+=dt;
+if(incomeTimer>3.5){incomeTimer=0;cash+=buildings.filter(b=>b.type==='farm'&&b.team===0).length*11+owned*4;updateUI()}
+zoneTimer+=dt;
+if(zoneTimer>.7){zoneTimer=0;let z=zones.find(z=>Math.hypot(z.x-player.x,z.y-player.y)<48&&z.team!==0);if(z){z.team=0;cash+=32;updateUI();say('Trade zone secured! +$32')}}
+if(player.hp<=0){player.hp=0;end(false,'Your circle was defeated! Hospitals and upgrades can keep you alive.')}
+if(base.hp<=0){base.hp=0;end(false,'Your HQ was destroyed!')}
+if(bases.slice(1).every(b=>b.hp<=0)||owned>=6)end(true,'You conquered the island!');
+camera.x=Math.max(0,Math.min(world.w-vw,player.x-vw/2));camera.y=Math.max(0,Math.min(world.h-vh,player.y-vh/2));updateUI()}
+function end(win,msg){if(over)return;over=true;ui('overlay').style.display='flex';const defeated=bots.filter(b=>b.hp<=0).length;const remaining=bases.slice(1).filter(b=>b.hp>0).length;ui('home').innerHTML=`<div style="font-size:58px">${win?'🏆':'💥'}</div><h1 style="font-size:36px">${win?'ISLAND CONQUERED!':'YOUR ISLAND FELL'}</h1><p style="font-size:17px">${msg}</p><div style="background:#10243a;border-radius:12px;padding:14px;margin:18px auto;max-width:360px;text-align:left"><p>🏝️ Trade centers controlled: <b>${owned}/10</b></p><p>💥 Rival commanders defeated: <b>${defeated}/${bots.length}</b></p><p>🏰 Rival HQs still standing: <b>${remaining}</b></p><p>⭐ Your circle level: <b>${level}</b></p></div><button onclick="location.reload()">↻ Return to home screen</button>`;ui('loading').style.display='none'}
+function circle(x,y,r,color){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke()}
+function draw(){ctx.clearRect(0,0,vw,vh);ctx.save();ctx.translate(-camera.x,-camera.y);ctx.fillStyle='#79b96e';ctx.fillRect(0,0,world.w,world.h);ctx.fillStyle='#5fa6b0';ctx.fillRect(0,0,world.w,world.h);ctx.fillStyle='#80bd70';ctx.beginPath();ctx.roundRect(35,35,world.w-70,world.h-70,170);ctx.fill();ctx.strokeStyle='#d7e5a2';ctx.lineWidth=16;ctx.stroke();for(let i=0;i<130;i++){let x=(i*197)%world.w,y=(i*113)%world.h;ctx.fillStyle=i%2?'#659d5d':'#8ac47a';ctx.beginPath();ctx.arc(x,y,9+i%8,0,7);ctx.fill()}
+// Island terrain details: beaches, lakes, cliffs, villages and woodland clusters.
+ctx.fillStyle='#4f9eaa';
+[[1200,700,210,120],[3000,1500,250,150],[4850,3350,260,170],[1800,3000,190,110],[5700,1600,170,100]].forEach(([x,y,rx,ry])=>{ctx.beginPath();ctx.ellipse(x,y,rx,ry,-.2,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#b8d8b4';ctx.lineWidth=13;ctx.stroke()});
+ctx.fillStyle='#a4a0a0';
+[[2450,1000],[2750,1150],[4200,900],[4400,1100],[5200,2600],[2400,3450],[900,1900],[3900,3500],[6100,3100]].forEach(([x,y],i)=>{ctx.beginPath();ctx.moveTo(x-85,y+55);ctx.lineTo(x-15,y-85-(i%3)*18);ctx.lineTo(x+75,y+55);ctx.closePath();ctx.fill();ctx.fillStyle='#e1e4df';ctx.beginPath();ctx.moveTo(x-15,y-85-(i%3)*18);ctx.lineTo(x+12,y+5);ctx.lineTo(x-38,y+2);ctx.closePath();ctx.fill();ctx.fillStyle='#a4a0a0'});
+ctx.fillStyle='#c7b98b';[[1500,1650],[3900,1800],[5600,3750],[900,3500],[3200,800]].forEach(([x,y])=>{ctx.fillRect(x-75,y-48,150,96);ctx.fillStyle='#9b6650';for(let j=0;j<3;j++){ctx.fillRect(x-57+j*48,y-30,30,28)}ctx.fillStyle='#c7b98b';ctx.strokeStyle='#f0dfb0';ctx.strokeRect(x-75,y-48,150,96)});
+for(let i=0;i<360;i++){let x=(i*317+83)%world.w,y=(i*197+251)%world.h;if(Math.hypot(x-player.x,y-player.y)>180){ctx.fillStyle=i%2?'#397c48':'#477f4b';ctx.beginPath();ctx.arc(x,y,15+(i%5)*3,0,Math.PI*2);ctx.fill();ctx.fillStyle='#699e58';ctx.beginPath();ctx.arc(x-3,y-5,10+(i%4)*2,0,Math.PI*2);ctx.fill()}}
+// road network
+ctx.strokeStyle='#cbbd8c';ctx.lineWidth=34;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(145,750);ctx.bezierCurveTo(500,750,520,250,1100,80);ctx.bezierCurveTo(1400,0,1700,350,2050,800);ctx.bezierCurveTo(1900,1120,1450,1400,850,1300);ctx.bezierCurveTo(500,1240,300,980,145,750);ctx.stroke();ctx.strokeStyle='#e6d8aa';ctx.lineWidth=3;ctx.stroke();
+zones.forEach((z,i)=>{ctx.beginPath();ctx.arc(z.x,z.y,42,0,7);ctx.fillStyle=z.team===0?'#287de0':z.team===-1?'#e5d9a2':'#d84d4d';ctx.globalAlpha=.32;ctx.fill();ctx.globalAlpha=1;ctx.lineWidth=4;ctx.strokeStyle=z.team===0?'#1559b4':z.team===-1?'#fff2c2':'#9b2424';ctx.stroke();ctx.fillStyle='#17283c';ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.fillText('TRADE '+(i+1),z.x,z.y+5)});
+// Buildings with distinct silhouettes
+buildings.forEach(b=>{ctx.save();ctx.translate(b.x,b.y);if(b.type==='farm'){ctx.fillStyle='#e5bd4c';ctx.fillRect(-21,-16,42,32);ctx.strokeStyle='#4e6b38';ctx.lineWidth=3;ctx.strokeRect(-21,-16,42,32);ctx.fillStyle='#477c3d';for(let j=-12;j<=12;j+=12){ctx.beginPath();ctx.moveTo(j,8);ctx.lineTo(j-5,-9);ctx.lineTo(j+5,-5);ctx.fill()}}else if(b.type==='fort'){ctx.fillStyle='#657b92';ctx.fillRect(-23,-22,46,44);ctx.fillStyle='#9fb1c2';ctx.fillRect(-12,-30,24,14);ctx.fillStyle='#253b50';ctx.fillRect(-6,-37,12,18)}else{ctx.fillStyle='#e7e9f2';ctx.fillRect(-24,-20,48,40);ctx.fillStyle='#d94d59';ctx.fillRect(-5,-16,10,32);ctx.fillRect(-16,-5,32,10);ctx.strokeStyle='#43566c';ctx.lineWidth=3;ctx.strokeRect(-24,-20,48,40)}if(b.team!==0){ctx.strokeStyle=['','#ff7777','#d88cff','#ffb45f','#67d9d1','#f0df70','#f28ac4','#b5e36b','#80b8ff','#ff9966','#b79cff','#f4df75','#79e2c1'][b.team];ctx.lineWidth=4;ctx.strokeRect(-27,-27,54,54)}ctx.restore()});
+// Bases
+bases.forEach(b=>{if(b.hp<=0)return;circle(b.x,b.y,b.r,b.team===0?'#287de0':'#c94141');ctx.fillStyle='white';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText(b.team===0?'YOUR HQ':(bots.find(v=>v.team===b.team)?.name||'RIVAL HQ'),b.x,b.y+5);ctx.fillStyle='#26394d';ctx.fillRect(b.x-35,b.y-b.r-16,70,7);ctx.fillStyle=b.team===0?'#4ca6ff':'#ff7069';ctx.fillRect(b.x-35,b.y-b.r-16,70*Math.max(0,b.hp/b.maxHp),7)});
+// Bots show their weapons pointing toward target.
+bots.forEach(b=>{if(b.hp<=0)return;let target=nearestRival(b),a=Math.atan2(target.y-b.y,target.x-b.x);ctx.save();ctx.translate(b.x,b.y);ctx.rotate(a);ctx.fillStyle=b.weapon==='laser'?'#59f2e5':b.weapon==='cannon'?'#e0a55d':b.weapon==='shotgun'?'#d8d8e8':'#313b4c';ctx.fillRect(4,-5,b.weapon==='cannon'?30:23,10);ctx.fillStyle='#101b2a';ctx.fillRect(13,-3,b.weapon==='cannon'?26:18,6);ctx.restore();circle(b.x,b.y,b.r,b.color);
+if(b.style==='crown'){ctx.fillStyle='#ffd34f';ctx.beginPath();ctx.moveTo(b.x-12,b.y-b.r+1);ctx.lineTo(b.x-9,b.y-b.r-11);ctx.lineTo(b.x,b.y-b.r-5);ctx.lineTo(b.x+8,b.y-b.r-12);ctx.lineTo(b.x+12,b.y-b.r+1);ctx.fill()}
+else if(b.style==='visor'){ctx.fillStyle='#17283c';ctx.fillRect(b.x-12,b.y-5,24,8)}
+else if(b.style==='spikes'){ctx.fillStyle='#e6edf5';for(let q=0;q<6;q++){let t=q*Math.PI/3;ctx.beginPath();ctx.moveTo(b.x+Math.cos(t)*13,b.y+Math.sin(t)*13);ctx.lineTo(b.x+Math.cos(t)*24,b.y+Math.sin(t)*24);ctx.lineTo(b.x+Math.cos(t+.25)*13,b.y+Math.sin(t+.25)*13);ctx.fill()}}
+else if(b.style==='horns'){ctx.fillStyle='#f3e2c2';for(let q of [-1,1]){ctx.beginPath();ctx.moveTo(b.x+q*8,b.y-10);ctx.lineTo(b.x+q*17,b.y-23);ctx.lineTo(b.x+q*14,b.y-5);ctx.fill()}}
+else if(b.style==='glasses'){ctx.strokeStyle='#17283c';ctx.lineWidth=3;ctx.strokeRect(b.x-12,b.y-5,9,8);ctx.strokeRect(b.x+3,b.y-5,9,8);ctx.beginPath();ctx.moveTo(b.x-3,b.y-1);ctx.lineTo(b.x+3,b.y-1);ctx.stroke()}
+ctx.fillStyle='#17283c';ctx.fillRect(b.x-19,b.y-28,38,5);ctx.fillStyle=b.color;ctx.fillRect(b.x-19,b.y-28,38*Math.max(0,b.hp/b.maxHp),5);ctx.fillStyle='white';ctx.font='10px system-ui';ctx.textAlign='center';ctx.fillText(b.name+' • '+b.weapon.toUpperCase()+' L'+b.level,b.x,b.y-34)});
+// Player gun and cosmetic hat
+let aim=Math.atan2(mouse.y-player.y,mouse.x-player.x);ctx.save();ctx.translate(player.x,player.y);ctx.rotate(aim);ctx.fillStyle=gunLook==='laser'?'#55f2e4':gunLook==='cannon'?'#d8a45c':'#34465a';ctx.fillRect(8,-5,gunLook==='cannon'?34:26,10);ctx.fillStyle='#17283c';ctx.fillRect(18,-3,gunLook==='cannon'?30:22,6);ctx.restore();circle(player.x,player.y,player.r,playerColor);if(playerStyle==='crown'){ctx.fillStyle='#ffd34f';ctx.beginPath();ctx.moveTo(player.x-12,player.y-player.r-2);ctx.lineTo(player.x-9,player.y-player.r-14);ctx.lineTo(player.x,player.y-player.r-7);ctx.lineTo(player.x+8,player.y-player.r-15);ctx.lineTo(player.x+12,player.y-player.r-2);ctx.fill()}else if(playerStyle==='visor'){ctx.fillStyle='#17283c';ctx.fillRect(player.x-12,player.y-5,24,8)}else if(playerStyle==='spikes'){ctx.fillStyle='#dce7f3';for(let a=0;a<6;a++){let t=a*Math.PI/3;ctx.beginPath();ctx.moveTo(player.x+Math.cos(t)*13,player.y+Math.sin(t)*13);ctx.lineTo(player.x+Math.cos(t)*24,player.y+Math.sin(t)*24);ctx.lineTo(player.x+Math.cos(t+.25)*13,player.y+Math.sin(t+.25)*13);ctx.fill()}}
+ctx.fillStyle='#20364d';ctx.fillRect(player.x-25,player.y-35,50,6);ctx.fillStyle='#55e08c';ctx.fillRect(player.x-25,player.y-35,50*Math.max(0,player.hp/player.maxHp),6);ctx.fillStyle='white';ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText(playerName,player.x,player.y+34);
+bullets.forEach(b=>{ctx.beginPath();ctx.arc(b.x,b.y,b.weapon==='cannon'?6:4,0,7);ctx.fillStyle=b.team===0?'#fff07b':['','#ff947c','#d88cff','#ffb45f','#67d9d1','#f0df70','#f28ac4','#b5e36b','#80b8ff','#ff9966','#b79cff','#f4df75','#79e2c1'][b.team]||'#ff947c';ctx.fill()});if(buildMode){ctx.beginPath();ctx.arc(mouse.x,mouse.y,27,0,7);ctx.fillStyle=buildMode==='farm'?'#e9c85b66':buildMode==='hospital'?'#fff':'#b9c7d866';ctx.fill();ctx.strokeStyle='white';ctx.stroke();ctx.fillStyle='#142b40';ctx.font='13px system-ui';ctx.fillText('PLACE '+buildMode.toUpperCase(),mouse.x,mouse.y-34)}ctx.restore();requestAnimationFrame(draw)}
+// Character customization palette
+const colors=['#2387ff','#f04f59','#a66cff','#25c98b','#ff9d35','#f1d34e'];let selected=0;colors.forEach((c,i)=>{let s=document.createElement('button');s.className='swatch'+(i===0?' selected':'');s.style.background=c;s.title=c;s.onclick=()=>{selected=i;playerColor=c;document.querySelectorAll('.swatch').forEach((el,j)=>el.classList.toggle('selected',i===j))};ui('swatches').appendChild(s)});
+ui('play').onclick=()=>{playerColor=colors[selected];playerStyle=ui('style').value;gunLook=ui('gunlook').value;playerName=ui('playername').value.trim()||'Captain';difficulty=ui('difficulty').value;diff=difficultySettings[difficulty];bots.forEach(b=>{b.maxHp=Math.round(b.maxHp*diff.botHp);b.hp=b.maxHp;b.damage=14*diff.botDamage;b.speed*=diff.botSpeed;b.cash=difficulty==='easy'?90:difficulty==='nightmare'?190:125});ui('home').style.display='none';ui('loading').style.display='block';let n=0;let timer=setInterval(()=>{n+=10;ui('progress').style.width=n+'%';ui('loadtext').textContent=n<40?'Generating a huge 7,000 × 4,800 island':n<75?'Giving sixteen rivals random names, colors and outfits':'Placing ten trade centers and reinforcing HQs';if(n>=100){clearInterval(timer);ui('overlay').style.display='none';started=true;last=performance.now();say('Island ready! Rival armies will fight, build, and upgrade. Difficulty: '+difficulty.toUpperCase())}},90)};
+function loop(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;update(dt);requestAnimationFrame(loop)}requestAnimationFrame(loop);draw();updateUI();
+})();
+</script></body></html>
